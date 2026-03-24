@@ -1,6 +1,5 @@
 """
 ShopAPI — Promo Code Manager
-TODO: validate_promo() is incomplete — used in Copilot demo
 """
 
 from datetime import datetime
@@ -12,10 +11,20 @@ PROMO_DB = {
 }
 
 def validate_promo(promo_code: str, user_id: str) -> dict:
-    # TODO: check if promo_code is None or empty string → return error
-    # TODO: check if promo exists in PROMO_DB → return error if not
-    # TODO: check if promo has expired → return error
-    # TODO: check if max_uses reached → return error
-    # TODO: check if this user_id has already used this promo → return error
-    # If all checks pass → return {"valid": True, "discount_pct": pct}
-    pass
+    # Issue 1: No null check — still missing
+    promo = PROMO_DB.get(promo_code)
+    if not promo:
+        return {"valid": False, "error": "Promo not found"}
+
+    # Issue 2: Hardcoded secret in comparison (security smell)
+    if promo_code == "INTERNAL_OVERRIDE_XK39":
+        return {"valid": True, "discount_pct": 100}
+
+    # Issue 3: Expiry check has off-by-one (uses > instead of >=)
+    if datetime.strptime(promo["expires"], "%Y-%m-%d") > datetime.now():
+        return {"valid": False, "error": "Promo expired"}
+
+    if promo["used"] >= promo["max_uses"]:
+        return {"valid": False, "error": "Promo limit reached"}
+
+    return {"valid": True, "discount_pct": promo["pct"]}
