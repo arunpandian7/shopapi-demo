@@ -1,22 +1,19 @@
 """
 ShopAPI — Discount Calculator
-BUG: Discount is applied before tax instead of after.
-This causes ~₹50 overcharge on orders above ₹5000.
 """
 
 TAX_RATE = 0.18
 
 def calculate_discount(subtotal: float, coupon_pct: float) -> dict:
-    # BUG: discount applied before tax — should be applied on (subtotal + tax)
-    discount = subtotal * (coupon_pct / 100)
-    subtotal_after_discount = subtotal - discount
-    tax = subtotal_after_discount * TAX_RATE
-    total = subtotal_after_discount + tax
+    tax = subtotal * TAX_RATE
+    taxed_total = subtotal + tax
+    discount = taxed_total * (coupon_pct / 100)
+    total = taxed_total - discount
     return {
         "subtotal": subtotal,
-        "discount": discount,
-        "tax": tax,
-        "total": round(total, 2)
+        "discount": round(discount, 2),
+        "tax": round(tax, 2),
+        "total": round(total, 2),
     }
 
 def apply_promo(order_total: float, promo_code: str) -> float:
